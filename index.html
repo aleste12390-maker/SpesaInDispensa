@@ -1,4 +1,256 @@
-.bottom-nav {
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>SpesaInDispensa</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #1f2630;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #2f81f7;
+      --accent-soft: rgba(47, 129, 247, 0.16);
+      --ok: #2ea043;
+      --ok-soft: rgba(46, 160, 67, 0.16);
+      --danger: #f85149;
+      --danger-soft: rgba(248, 81, 73, 0.16);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+    }
+
+    body { padding-bottom: 84px; }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(13, 17, 23, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-title { font-size: 1.15rem; font-weight: 700; margin: 0; }
+    .brand-sub { font-size: 0.78rem; color: var(--muted); margin: 2px 0 0; }
+
+    .badge-count {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 16px; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .card-title { font-size: 0.98rem; font-weight: 700; margin: 0 0 8px; }
+    .card-desc { font-size: 0.85rem; color: var(--muted); margin: 0 0 12px; line-height: 1.45; }
+
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .row > .grow { flex: 1 1 180px; }
+
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    textarea { min-height: 82px; resize: vertical; }
+
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.success { background: var(--ok-soft); border-color: rgba(46, 160, 67, 0.45); color: #7ee787; }
+    button.danger { background: var(--danger-soft); border-color: rgba(248, 81, 73, 0.45); color: #ff7b72; }
+    button.small { padding: 7px 10px; font-size: 0.8rem; border-radius: 8px; }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 9px 8px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .seg-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .item-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .item-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .item-main { min-width: 0; flex: 1; }
+    .item-name { font-weight: 600; font-size: 0.95rem; word-break: break-word; }
+
+    .item-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 3px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .zone-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: #79c0ff;
+    }
+
+    .qty-box { display: inline-flex; align-items: center; gap: 6px; }
+    .qty-val { min-width: 24px; text-align: center; font-weight: 700; font-size: 0.9rem; }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      font-size: 0.9rem;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      line-height: 1.4;
+      display: none;
+    }
+
+    .status-msg.show { display: block; }
+    .status-msg.info { background: var(--accent-soft); color: #a5d6ff; border: 1px solid rgba(47, 129, 247, 0.35); }
+    .status-msg.ok { background: var(--ok-soft); color: #7ee787; border: 1px solid rgba(46, 160, 67, 0.35); }
+    .status-msg.err { background: var(--danger-soft); color: #ffa198; border: 1px solid rgba(248, 81, 73, 0.35); }
+
+    .ocr-preview {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-top: 10px;
+      display: none;
+      object-fit: contain;
+      background: #000;
+    }
+
+    .ocr-preview.show { display: block; }
+
+    .draft-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .draft-fields { display: grid; grid-template-columns: 1fr 78px 108px; gap: 6px; }
+
+    @media (max-width: 520px) {
+      .draft-fields { grid-template-columns: 1fr 1fr; }
+      .draft-fields input[type="text"] { grid-column: 1 / -1; }
+    }
+
+    .meal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .meal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .meal-title { font-weight: 700; font-size: 0.96rem; }
+    .meal-notes { font-size: 0.86rem; color: var(--muted); white-space: pre-line; margin: 4px 0 8px; }
+
+    .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
@@ -23,30 +275,12 @@
       border-radius: 10px;
     }
 
-    .nav-btn.active {
-      color: var(--accent);
-      background: var(--accent-soft);
-    }
+    .nav-btn.active { color: var(--accent); background: var(--accent-soft); }
+    .nav-icon { font-size: 1.05rem; line-height: 1; }
+    .checked-text { text-decoration: line-through; color: var(--muted); }
 
-    .nav-icon {
-      font-size: 1.05rem;
-      line-height: 1;
-    }
-
-    .checked-text {
-      text-decoration: line-through;
-      color: var(--muted);
-    }
-
-    details.raw-box {
-      margin-top: 10px;
-    }
-
-    details.raw-box summary {
-      cursor: pointer;
-      color: var(--muted);
-      font-size: 0.82rem;
-    }
+    details.raw-box { margin-top: 10px; }
+    details.raw-box summary { cursor: pointer; color: var(--muted); font-size: 0.82rem; }
 
     pre.raw-text {
       background: var(--bg);
@@ -63,7 +297,93 @@
     }
   </style>
 </head>
-<div class="card">
+<body>
+  <header class="app-header">
+    <div>
+      <h1 class="brand-title">SpesaInDispensa</h1>
+      <p class="brand-sub" id="headerSub">Dispensa vuota · Pronta per il primo scontrino</p>
+    </div>
+    <div class="badge-count" id="totalPantryBadge">0 in dispensa</div>
+  </header>
+
+  <main class="container">
+    <section class="view active" id="view-scontrino">
+      <div class="card">
+        <h2 class="card-title">Scansiona scontrino</h2>
+        <p class="card-desc">
+          Carica o scatta la foto dello scontrino: i prodotti vengono letti automaticamente, gli sconti vengono esclusi e puoi assegnare subito Secca, Frigo o Freezer.
+        </p>
+
+        <div class="row">
+          <label class="grow">
+            <input type="file" id="receiptInput" accept="image/*" capture="environment" style="display:none;" />
+            <button type="button" class="primary" style="width:100%;" id="btnPickReceipt">
+              📷 Scegli o scatta foto scontrino
+            </button>
+          </label>
+          <button type="button" id="btnScanReceipt" disabled>Leggi scontrino</button>
+        </div>
+
+        <img id="receiptPreview" class="ocr-preview" alt="Anteprima scontrino" />
+        <div id="ocrStatus" class="status-msg info"></div>
+
+        <details class="raw-box" id="rawTextWrap" style="display:none;">
+          <summary>Mostra testo grezzo riconosciuto (OCR)</summary>
+          <pre class="raw-text" id="rawOcrText"></pre>
+        </details>
+      </div>
+
+      <div class="card" id="draftCard" style="display:none;">
+        <h2 class="card-title">Prodotti rilevati dallo scontrino</h2>
+        <p class="card-desc">Controlla nomi, quantità e reparti prima di trasferire tutto in dispensa.</p>
+        <div id="draftList"></div>
+        <div class="row" style="margin-top:10px;">
+          <button type="button" class="success grow" id="btnAddDraftToPantry">
+            ✓ Aggiungi selezionati in dispensa
+          </button>
+          <button type="button" class="danger small" id="btnClearDraft">Svuota</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Aggiunta rapida in dispensa</h2>
+        <p class="card-desc">Inserisci a mano un prodotto se non hai lo scontrino.</p>
+        <form id="quickAddForm" class="row">
+          <div class="grow">
+            <input type="text" id="quickName" placeholder="Es. Pasta, Latte, Pollo..." required />
+          </div>
+          <div style="width:84px;">
+            <input type="number" id="quickQty" min="1" value="1" aria-label="Quantità" />
+          </div>
+          <div style="width:118px;">
+            <select id="quickZone" aria-label="Reparto">
+              <option value="Secca">Secca</option>
+              <option value="Frigo">Frigo</option>
+              <option value="Freezer">Freezer</option>
+            </select>
+          </div>
+          <button type="submit" class="primary">+</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="view" id="view-dispensa">
+      <div class="segmented" id="zoneFilterBar">
+        <button type="button" class="seg-btn active" data-zone="Tutte">Tutte</button>
+        <button type="button" class="seg-btn" data-zone="Secca">Secca</button>
+        <button type="button" class="seg-btn" data-zone="Frigo">Frigo</button>
+        <button type="button" class="seg-btn" data-zone="Freezer" style="grid-column: span 3; margin-top: 2px;">Freezer</button>
+      </div>
+
+      <div class="card" style="padding:10px 12px;">
+        <input type="text" id="pantrySearch" placeholder="Cerca nella dispensa..." />
+      </div>
+
+      <div id="pantryList" class="item-list"></div>
+    </section>
+
+    <section class="view" id="view-spesa">
+      <div class="card">
         <h2 class="card-title">Lista della spesa</h2>
         <form id="shoppingForm" class="row">
           <div class="grow">
@@ -88,7 +408,6 @@
       </div>
     </section>
 
-    <!-- SCHEDA 4: MEAL PREP -->
     <section class="view" id="view-mealprep">
       <div class="card">
         <h2 class="card-title">Nuova preparazione / pasto</h2>
@@ -136,7 +455,214 @@
       <span>Meal Prep</span>
     </button>
   </nav>
-  function cleanProductName(line) {
+
+  <script>
+    const OCR_SPACE_API_KEY = "K8466224657894388957";
+    const STORAGE_KEY = "spesaindispensa_state_v1";
+
+    let state = loadState();
+    let activeZoneFilter = "Tutte";
+    let selectedReceiptFile = null;
+    let draftItems = [];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { pantry: [], shopping: [], mealPrep: [] };
+        const parsed = JSON.parse(raw);
+        return {
+          pantry: Array.isArray(parsed.pantry) ? parsed.pantry : [],
+          shopping: Array.isArray(parsed.shopping) ? parsed.shopping : [],
+          mealPrep: Array.isArray(parsed.mealPrep) ? parsed.mealPrep : []
+        };
+      } catch (e) {
+        return { pantry: [], shopping: [], mealPrep: [] };
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.dataset.view;
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(targetId).classList.add("active");
+      });
+    });
+
+    document.querySelectorAll("#zoneFilterBar .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeZoneFilter = btn.dataset.zone;
+        document.querySelectorAll("#zoneFilterBar .seg-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderPantry();
+      });
+    });
+
+    document.getElementById("pantrySearch").addEventListener("input", renderPantry);
+
+    document.getElementById("quickAddForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById("quickName");
+      const qtyInput = document.getElementById("quickQty");
+      const zoneInput = document.getElementById("quickZone");
+
+      const name = nameInput.value.trim();
+      const qty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+      if (!name) return;
+
+      addToPantry(name, qty, zoneInput.value);
+      nameInput.value = "";
+      qtyInput.value = "1";
+      nameInput.focus();
+    });
+
+    function addToPantry(name, qty = 1, zone = "Secca") {
+      const normalized = name.trim();
+      if (!normalized) return;
+      const existing = state.pantry.find(
+        (item) => item.name.toLowerCase() === normalized.toLowerCase() && item.zone === zone
+      );
+      if (existing) {
+        existing.qty += qty;
+      } else {
+        state.pantry.unshift({
+          id: uid(),
+          name: normalized,
+          qty: Math.max(1, qty),
+          zone: ["Secca", "Frigo", "Freezer"].includes(zone) ? zone : "Secca"
+        });
+      }
+      saveState();
+    }
+
+    function changePantryQty(id, delta) {
+      const idx = state.pantry.findIndex((i) => i.id === id);
+      if (idx === -1) return;
+      state.pantry[idx].qty += delta;
+      if (state.pantry[idx].qty <= 0) state.pantry.splice(idx, 1);
+      saveState();
+    }
+
+    function changePantryZone(id, newZone) {
+      const item = state.pantry.find((i) => i.id === id);
+      if (!item) return;
+      item.zone = newZone;
+      saveState();
+    }
+
+    function deletePantryItem(id) {
+      state.pantry = state.pantry.filter((i) => i.id !== id);
+      saveState();
+    }
+
+    const receiptInput = document.getElementById("receiptInput");
+    const btnPickReceipt = document.getElementById("btnPickReceipt");
+    const btnScanReceipt = document.getElementById("btnScanReceipt");
+    const receiptPreview = document.getElementById("receiptPreview");
+    const ocrStatus = document.getElementById("ocrStatus");
+
+    btnPickReceipt.addEventListener("click", () => receiptInput.click());
+
+    receiptInput.addEventListener("change", () => {
+      const file = receiptInput.files && receiptInput.files[0];
+      if (!file) return;
+      selectedReceiptFile = file;
+      btnScanReceipt.disabled = false;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        receiptPreview.src = ev.target.result;
+        receiptPreview.classList.add("show");
+      };
+      reader.readAsDataURL(file);
+      setOcrStatus("Foto caricata. Tocca 'Leggi scontrino' per estrarre i prodotti.", "info");
+    });
+
+    function setOcrStatus(msg, type = "info") {
+      ocrStatus.textContent = msg;
+      ocrStatus.className = `status-msg show ${type}`;
+    }
+
+    btnScanReceipt.addEventListener("click", async () => {
+      if (!selectedReceiptFile) return;
+      btnScanReceipt.disabled = true;
+      setOcrStatus("Lettura scontrino in corso con OCR.space...", "info");
+
+      try {
+        const formData = new FormData();
+        formData.append("apikey", OCR_SPACE_API_KEY);
+        formData.append("language", "ita");
+        formData.append("isOverlayRequired", "false");
+        formData.append("OCREngine", "2");
+        formData.append("file", selectedReceiptFile);
+
+        const res = await fetch("https://api.ocr.space/parse/image", {
+          method: "POST",
+          body: formData
+        });
+
+        const data = await res.json();
+        if (!res.ok || data.IsErroredOnProcessing) {
+          const errText = (data && (data.ErrorMessage || data.ErrorDetails)) || "Errore durante la lettura OCR.";
+          throw new Error(Array.isArray(errText) ? errText.join(" ") : errText);
+        }
+
+        const parsedText = (data.ParsedResults || [])
+          .map((r) => r.ParsedText || "")
+          .join("\n")
+          .trim();
+
+        document.getElementById("rawTextWrap").style.display = parsedText ? "block" : "none";
+        document.getElementById("rawOcrText").textContent = parsedText;
+
+        draftItems = parseReceiptLines(parsedText);
+        renderDraftList();
+
+        if (draftItems.length > 0) {
+          setOcrStatus(`Rilevati ${draftItems.length} prodotti (sconti esclusi). Controlla e aggiungi in dispensa.`, "ok");
+        } else {
+          setOcrStatus("Nessun prodotto riconosciuto chiaramente. Prova con una foto più ravvicinata o inseriscili a mano.", "err");
+        }
+      } catch (err) {
+        setOcrStatus("Impossibile leggere lo scontrino: " + (err.message || "errore di rete"), "err");
+      } finally {
+        btnScanReceipt.disabled = false;
+      }
+    });
+
+    function guessZoneFromName(name) {
+      const n = name.toLowerCase();
+      if (/\b(gelo|surgelat|gelato|pizza surg|piselli surg|patatine surg|ghiaccio)\b/.test(n)) {
+        return "Freezer";
+      }
+      if (/\b(latte|yogurt|burro|formaggio|mozzarella|prosciutto|salame|pollo|carne|pesce|uova|panna|ricotta|stracchino|wurstel|verdura|insalata|ortofrutta)\b/.test(n)) {
+        return "Frigo";
+      }
+      return "Secca";
+    }
+
+    function isDiscountOrHeaderLine(line) {
+      const s = line.trim();
+      if (s.length < 2) return true;
+      if (/(sconto|riduzione|promozione|promo|buono|coupon|cashback|reso|storno|totale|subtotale|pagato|contanti|bancomat|carta|resto|iva|aliquota|p\.?\s*iva|cf\b|cod\.?\s*fisc|documento\s*commerciale|arrivederci|grazie|punti|fidelity|tessera)/i.test(s)) {
+        return true;
+      }
+      if (/(^|\s)-\s*\d+([.,]\d{1,2})?\s*€?$/.test(s)) return true;
+      if (/^[\d\s.,:/€%-]+$/.test(s)) return true;
+      return false;
+    }
+
+    function cleanProductName(line) {
       let cleaned = line.trim();
       cleaned = cleaned.replace(/^(rep\.?\s*\d+|art\.?\s*\d+|cod\.?\s*\d+)\s*[-:]?\s*/i, "");
       cleaned = cleaned.replace(/\s+\d+[.,]\d{2}\s*[A-Z]?$/i, "");
@@ -169,61 +695,254 @@
         if (seen.has(key)) continue;
         seen.add(key);
 
-        results.push({
-          id: uid(),
-          name,
-          qty,
-          zone: guessZoneFromName(name),
-          selected: true
-        });
+        results.push({ id: uid(), name, qty, zone: guessZoneFromName(name), selected: true });
       }
       return results;
-    }function renderMealPrep() {
+    }
+
+    function renderDraftList() {
+      const draftCard = document.getElementById("draftCard");
+      const draftList = document.getElementById("draftList");
+
+      if (!draftItems.length) {
+        draftCard.style.display = "none";
+        draftList.innerHTML = "";
+        return;
+      }
+
+      draftCard.style.display = "block";
+      draftList.innerHTML = draftItems
+        .map(
+          (item) => `
+          <div class="draft-item">
+            <div class="draft-fields">
+              <input type="text" value="${escapeHtml(item.name)}" onchange="updateDraft('${item.id}', 'name', this.value)" />
+              <input type="number" min="1" value="${item.qty}" onchange="updateDraft('${item.id}', 'qty', Math.max(1, parseInt(this.value, 10) || 1))" />
+              <select onchange="updateDraft('${item.id}', 'zone', this.value)">
+                <option value="Secca" ${item.zone === "Secca" ? "selected" : ""}>Secca</option>
+                <option value="Frigo" ${item.zone === "Frigo" ? "selected" : ""}>Frigo</option>
+                <option value="Freezer" ${item.zone === "Freezer" ? "selected" : ""}>Freezer</option>
+              </select>
+            </div>
+            <div class="row" style="flex-wrap:nowrap;">
+              <input type="checkbox" ${item.selected ? "checked" : ""} onchange="updateDraft('${item.id}', 'selected', this.checked)" style="width:20px;height:20px;" />
+              <button type="button" class="danger small" onclick="removeDraft('${item.id}')">✕</button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function updateDraft(id, field, value) {
+      const item = draftItems.find((d) => d.id === id);
+      if (item) item[field] = value;
+    }
+
+    function removeDraft(id) {
+      draftItems = draftItems.filter((d) => d.id !== id);
+      renderDraftList();
+    }
+
+    document.getElementById("btnAddDraftToPantry").addEventListener("click", () => {
+      const toAdd = draftItems.filter((d) => d.selected && d.name.trim());
+      toAdd.forEach((d) => addToPantry(d.name.trim(), d.qty, d.zone));
+      draftItems = [];
+      renderDraftList();
+      setOcrStatus(`Aggiunti ${toAdd.length} prodotti in dispensa.`, "ok");
+    });
+
+    document.getElementById("btnClearDraft").addEventListener("click", () => {
+      draftItems = [];
+      renderDraftList();
+    });
+
+    function renderPantry() {
+      const listEl = document.getElementById("pantryList");
+      const query = document.getElementById("pantrySearch").value.trim().toLowerCase();
+
+      const filtered = state.pantry.filter((item) => {
+        const matchesZone = activeZoneFilter === "Tutte" || item.zone === activeZoneFilter;
+        const matchesQuery = !query || item.name.toLowerCase().includes(query);
+        return matchesZone && matchesQuery;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty-state">Nessun prodotto in questa sezione.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map(
+          (item) => `
+          <div class="item-row">
+            <div class="item-main">
+              <div class="item-name">${escapeHtml(item.name)}</div>
+              <div class="item-meta">
+                <span class="zone-pill">${escapeHtml(item.zone)}</span>
+                <select aria-label="Cambia reparto" onchange="changePantryZone('${item.id}', this.value)" style="width:auto;padding:3px 7px;font-size:0.76rem;">
+                  <option value="Secca" ${item.zone === "Secca" ? "selected" : ""}>Secca</option>
+                  <option value="Frigo" ${item.zone === "Frigo" ? "selected" : ""}>Frigo</option>
+                  <option value="Freezer" ${item.zone === "Freezer" ? "selected" : ""}>Freezer</option>
+                </select>
+              </div>
+            </div>
+            <div class="qty-box">
+              <button type="button" class="small" onclick="changePantryQty('${item.id}', -1)">−</button>
+              <span class="qty-val">${item.qty}</span>
+              <button type="button" class="small" onclick="changePantryQty('${item.id}', 1)">+</button>
+              <button type="button" class="danger small" onclick="deletePantryItem('${item.id}')">🗑</button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    document.getElementById("shoppingForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("shoppingInput");
+      const qtyEl = document.getElementById("shoppingQty");
+      const name = input.value.trim();
+      const qty = Math.max(1, parseInt(qtyEl.value, 10) || 1);
+      if (!name) return;
+
+      state.shopping.unshift({ id: uid(), name, qty, checked: false });
+      input.value = "";
+      qtyEl.value = "1";
+      input.focus();
+      saveState();
+    });
+
+    function toggleShoppingItem(id) {
+      const item = state.shopping.find((i) => i.id === id);
+      if (!item) return;
+      item.checked = !item.checked;
+      saveState();
+    }
+
+    function deleteShoppingItem(id) {
+      state.shopping = state.shopping.filter((i) => i.id !== id);
+      saveState();
+    }
+
+    document.getElementById("btnMoveCheckedToPantry").addEventListener("click", () => {
+      const checkedItems = state.shopping.filter((i) => i.checked);
+      checkedItems.forEach((i) => addToPantry(i.name, i.qty, guessZoneFromName(i.name)));
+      state.shopping = state.shopping.filter((i) => !i.checked);
+      saveState();
+    });
+
+    document.getElementById("btnClearCheckedShopping").addEventListener("click", () => {
+      state.shopping = state.shopping.filter((i) => !i.checked);
+      saveState();
+    });
+
+    function renderShopping() {
+      const listEl = document.getElementById("shoppingList");
+      const actionsEl = document.getElementById("shoppingActions");
+
+      if (!state.shopping.length) {
+        listEl.innerHTML = `<div class="empty-state">La lista della spesa è vuota.</div>`;
+        actionsEl.style.display = "none";
+        return;
+      }
+
+      actionsEl.style.display = "flex";
+      listEl.innerHTML = state.shopping
+        .map(
+          (item) => `
+          <div class="item-row">
+            <label class="row grow" style="cursor:pointer;">
+              <input type="checkbox" ${item.checked ? "checked" : ""} onchange="toggleShoppingItem('${item.id}')" style="width:19px;height:19px;" />
+              <div class="item-main">
+                <div class="item-name ${item.checked ? "checked-text" : ""}">${escapeHtml(item.name)}</div>
+                <div class="item-meta">Quantità: ${item.qty}</div>
+              </div>
+            </label>
+            <button type="button" class="danger small" onclick="deleteShoppingItem('${item.id}')">✕</button>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    document.getElementById("mealPrepForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const titleEl = document.getElementById("mealTitle");
+      const tagEl = document.getElementById("mealTag");
+      const notesEl = document.getElementById("mealNotes");
+
+      const title = titleEl.value.trim();
+      if (!title) return;
+
+      state.mealPrep.unshift({
+        id: uid(),
+        title,
+        tag: tagEl.value,
+        notes: notesEl.value.trim(),
+        done: false
+      });
+
+      titleEl.value = "";
+      notesEl.value = "";
+      saveState();
+    });
+
+    function toggleMealDone(id) {
+      const meal = state.mealPrep.find((m) => m.id === id);
+      if (!meal) return;
+      meal.done = !meal.done;
+      saveState();
+    }
+
+    function deleteMeal(id) {
+      state.mealPrep = state.mealPrep.filter((m) => m.id !== id);
+      saveState();
+    }
+
+    function renderMealPrep() {
       const listEl = document.getElementById("mealPrepList");
       if (!state.mealPrep.length) {
-        listEl.innerHTML = <div class="empty-state">Nessuna preparazione salvata. Aggiungi qui sopra i tuoi pasti.</div>;
+        listEl.innerHTML = `<div class="empty-state">Nessuna preparazione salvata.</div>`;
         return;
       }
 
       listEl.innerHTML = state.mealPrep
         .map(
-          (meal) => 
+          (meal) => `
           <div class="meal-card">
             <div class="meal-head">
-              <div>
-                <span class="zone-pill">${escapeHtml(meal.tag)}</span>
-                <span class="meal-title ${meal.done ? "checked-text" : ""}" style="margin-left:6px;">${escapeHtml(meal.title)}</span>
-              </div>
-              <div class="row" style="gap:6px;">
-                <button type="button" class="small ${meal.done ? "success" : ""}" onclick="toggleMealDone('${meal.id}')">
-                  ${meal.done ? "✓ Fatto" : "Segna fatto"}
-                </button>
-                <button type="button" class="danger small" onclick="deleteMeal('${meal.id}')">🗑</button>
-              </div>
+              <div class="meal-title ${meal.done ? "checked-text" : ""}">${escapeHtml(meal.title)}</div>
+              <span class="zone-pill">${escapeHtml(meal.tag)}</span>
             </div>
-            ${meal.notes ? <div class="meal-notes">${escapeHtml(meal.notes)}</div> : ""}
+            ${meal.notes ? `<div class="meal-notes">${escapeHtml(meal.notes)}</div>` : ""}
+            <div class="row">
+              <button type="button" class="small ${meal.done ? "" : "success"}" onclick="toggleMealDone('${meal.id}')">
+                ${meal.done ? "Riapri" : "✓ Fatto"}
+              </button>
+              <button type="button" class="danger small" onclick="deleteMeal('${meal.id}')">Elimina</button>
+            </div>
           </div>
-        
+        `
         )
         .join("");
     }
 
-    function renderHeader() {
-      const totalUnits = state.pantry.reduce((acc, item) => acc + (item.qty || 1), 0);
-      document.getElementById("totalPantryBadge").textContent =
-        totalUnits === 1 ? "1 in dispensa" : ${totalUnits} in dispensa;
+    function updateHeader() {
+      const totalQty = state.pantry.reduce((sum, item) => sum + item.qty, 0);
+      const badge = document.getElementById("totalPantryBadge");
+      const sub = document.getElementById("headerSub");
 
-      document.getElementById("headerSub").textContent =
-        totalUnits === 0
-          ? "Dispensa vuota · Pronta per il primo scontrino"
-          : ${state.pantry.length} voci · ${totalUnits} unità totali;
-    }
-
-    function renderAll() {
-      renderHeader();
-      renderPantry();
-      renderShopping();
-      renderMealPrep();
+      badge.textContent = `${totalQty} in dispensa`;
+      if (state.pantry.length === 0) {
+        sub.textContent = "Dispensa vuota · Pronta per il primo scontrino";
+      } else {
+        const secca = state.pantry.filter((i) => i.zone === "Secca").length;
+        const frigo = state.pantry.filter((i) => i.zone === "Frigo").length;
+        const freezer = state.pantry.filter((i) => i.zone === "Freezer").length;
+        sub.textContent = `Secca: ${secca} · Frigo: ${frigo} · Freezer: ${freezer}`;
+      }
     }
 
     function escapeHtml(str) {
@@ -232,7 +951,14 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderAll() {
+      updateHeader();
+      renderPantry();
+      renderShopping();
+      renderMealPrep();
     }
 
     renderAll();
