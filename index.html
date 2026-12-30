@@ -1,0 +1,241 @@
+.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 25;
+      background: rgba(22, 27, 34, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      flex-direction: column;
+      padding: 6px 4px;
+      font-size: 0.74rem;
+      gap: 3px;
+      border-radius: 10px;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .nav-icon {
+      font-size: 1.05rem;
+      line-height: 1;
+    }
+
+    .checked-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    details.raw-box {
+      margin-top: 10px;
+    }
+
+    details.raw-box summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    pre.raw-text {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 180px;
+      overflow: auto;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<div class="card">
+        <h2 class="card-title">Lista della spesa</h2>
+        <form id="shoppingForm" class="row">
+          <div class="grow">
+            <input type="text" id="shoppingInput" placeholder="Cosa serve comprare?" required />
+          </div>
+          <div style="width:82px;">
+            <input type="number" id="shoppingQty" min="1" value="1" aria-label="Quantità" />
+          </div>
+          <button type="submit" class="primary">Aggiungi</button>
+        </form>
+      </div>
+
+      <div id="shoppingList" class="item-list"></div>
+
+      <div class="row" style="margin-top:12px;" id="shoppingActions">
+        <button type="button" class="success grow" id="btnMoveCheckedToPantry">
+          Spuntati → Dispensa
+        </button>
+        <button type="button" class="danger small" id="btnClearCheckedShopping">
+          Rimuovi spuntati
+        </button>
+      </div>
+    </section>
+
+    <!-- SCHEDA 4: MEAL PREP -->
+    <section class="view" id="view-mealprep">
+      <div class="card">
+        <h2 class="card-title">Nuova preparazione / pasto</h2>
+        <p class="card-desc">Organizza pasti e preparazioni in modo rapido e testuale.</p>
+        <form id="mealPrepForm">
+          <div class="row" style="margin-bottom:8px;">
+            <div class="grow">
+              <input type="text" id="mealTitle" placeholder="Es. Riso basmati e pollo per 3 giorni" required />
+            </div>
+            <div style="width:130px;">
+              <select id="mealTag" aria-label="Momento">
+                <option value="Pranzo">Pranzo</option>
+                <option value="Cena">Cena</option>
+                <option value="Batch">Batch prep</option>
+                <option value="Snack">Snack</option>
+              </select>
+            </div>
+          </div>
+          <textarea id="mealNotes" placeholder="Ingredienti o note di preparazione..."></textarea>
+          <div class="row" style="margin-top:8px;">
+            <button type="submit" class="primary grow">Salva in Meal Prep</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="mealPrepList"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navigazione principale">
+    <button type="button" class="nav-btn active" data-view="view-scontrino">
+      <span class="nav-icon">🧾</span>
+      <span>Scontrino</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="view-dispensa">
+      <span class="nav-icon">🥫</span>
+      <span>Dispensa</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="view-spesa">
+      <span class="nav-icon">🛒</span>
+      <span>Spesa</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="view-mealprep">
+      <span class="nav-icon">🍱</span>
+      <span>Meal Prep</span>
+    </button>
+  </nav>
+  function cleanProductName(line) {
+      let cleaned = line.trim();
+      cleaned = cleaned.replace(/^(rep\.?\s*\d+|art\.?\s*\d+|cod\.?\s*\d+)\s*[-:]?\s*/i, "");
+      cleaned = cleaned.replace(/\s+\d+[.,]\d{2}\s*[A-Z]?$/i, "");
+      cleaned = cleaned.replace(/^\d+\s*[xX*]\s*/, "");
+      cleaned = cleaned.replace(/^[^A-Za-zÀ-ÖØ-öø-ÿ]+|[^A-Za-zÀ-ÖØ-öø-ÿ0-9]+$/g, "");
+      return cleaned.trim();
+    }
+
+    function extractQtyFromLine(line) {
+      const multMatch = line.match(/(?:^|\s)(\d{1,2})\s*[xX*]/);
+      if (multMatch) {
+        const q = parseInt(multMatch[1], 10);
+        if (q > 0 && q <= 50) return q;
+      }
+      return 1;
+    }
+
+    function parseReceiptLines(rawText) {
+      const lines = rawText.split(/\r?\n/);
+      const results = [];
+      const seen = new Set();
+
+      for (const line of lines) {
+        if (isDiscountOrHeaderLine(line)) continue;
+        const qty = extractQtyFromLine(line);
+        const name = cleanProductName(line);
+        if (name.length < 2 || /^\d+$/.test(name)) continue;
+
+        const key = name.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+
+        results.push({
+          id: uid(),
+          name,
+          qty,
+          zone: guessZoneFromName(name),
+          selected: true
+        });
+      }
+      return results;
+    }function renderMealPrep() {
+      const listEl = document.getElementById("mealPrepList");
+      if (!state.mealPrep.length) {
+        listEl.innerHTML = <div class="empty-state">Nessuna preparazione salvata. Aggiungi qui sopra i tuoi pasti.</div>;
+        return;
+      }
+
+      listEl.innerHTML = state.mealPrep
+        .map(
+          (meal) => 
+          <div class="meal-card">
+            <div class="meal-head">
+              <div>
+                <span class="zone-pill">${escapeHtml(meal.tag)}</span>
+                <span class="meal-title ${meal.done ? "checked-text" : ""}" style="margin-left:6px;">${escapeHtml(meal.title)}</span>
+              </div>
+              <div class="row" style="gap:6px;">
+                <button type="button" class="small ${meal.done ? "success" : ""}" onclick="toggleMealDone('${meal.id}')">
+                  ${meal.done ? "✓ Fatto" : "Segna fatto"}
+                </button>
+                <button type="button" class="danger small" onclick="deleteMeal('${meal.id}')">🗑</button>
+              </div>
+            </div>
+            ${meal.notes ? <div class="meal-notes">${escapeHtml(meal.notes)}</div> : ""}
+          </div>
+        
+        )
+        .join("");
+    }
+
+    function renderHeader() {
+      const totalUnits = state.pantry.reduce((acc, item) => acc + (item.qty || 1), 0);
+      document.getElementById("totalPantryBadge").textContent =
+        totalUnits === 1 ? "1 in dispensa" : ${totalUnits} in dispensa;
+
+      document.getElementById("headerSub").textContent =
+        totalUnits === 0
+          ? "Dispensa vuota · Pronta per il primo scontrino"
+          : ${state.pantry.length} voci · ${totalUnits} unità totali;
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderPantry();
+      renderShopping();
+      renderMealPrep();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
